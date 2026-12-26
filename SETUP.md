@@ -23,6 +23,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 - **RuboCop** through [`rubocop-bottrall`](packages/rubocop-bottrall/README.md), the shared style plus the `Bottrall/` cops.
 - **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`, and declaring any other gem's type a shipped signature names) and `sig/_private` (stubs for other gems' gaps: shipped in the gem, but RBS skips `_` directories, so they never reach a project that installs it).
 - **gem_rbs_collection**, pinned to one revision in `rbs_collection.yaml` so an upstream push can't break `bin/typecheck` with no gem change, for other gems' signatures.
+- **riffer** for agents, in an app that has one, with **riffer-evals** to score them. Both are pre-1.0, so pin them to the same minor version.
 - **Guard** to regenerate signatures on save (`bin/generate --watch`).
 - **Rake** for the tasks behind `bin/`.
 
@@ -58,6 +59,7 @@ One repo with two parts, each a project of its own: a JSON API in `api/`, on the
 | [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs |
 | [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs        |
 | [`references/web-app/`](references/web-app/)       | Web apps         | The root's `bin/` scripts, workflows, Dockerfile and Kamal config, and what differs in `api/` and `web/` |
+| [`references/agent/`](references/agent/)           | Apps with agents | An example agent for `api/`, with the service that calls it, their tests, and `bin/eval`                 |
 
 Start a new repo from `common/` and the stack's folder, or as [Web app layout](#web-app-layout) says, adapting each file to the project. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
 
@@ -68,7 +70,8 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
   - `{{description}}`: one sentence, with no single quotes, since the gemspec quotes it;
   - `{{year}}`: the year, for `LICENSE`;
   - `{{layout}}`: `AGENTS.md`'s `## Layout` section, as below;
-  - in a web app with an API: `{{domain}}`, where it's served; `{{host}}` and `{{ssh_user}}`, the server Kamal deploys to and the user it signs in as; `{{registry_token_reference}}`, the 1Password reference (`op://vault/item/field`) of the GitHub token the server pulls the image with; and `{{sentry_org}}`, `{{api_sentry_dsn}}` and `{{web_sentry_dsn}}`.
+  - in a web app with an API: `{{domain}}`, where it's served; `{{host}}` and `{{ssh_user}}`, the server Kamal deploys to and the user it signs in as; `{{registry_token_reference}}`, the 1Password reference (`op://vault/item/field`) of the GitHub token the server pulls the image with; and `{{sentry_org}}`, `{{api_sentry_dsn}}` and `{{web_sentry_dsn}}`;
+  - in an app with an agent: `{{anthropic_key_reference}}`, the 1Password reference of the Anthropic key `bin/eval` uses.
 
   GitHub Actions expressions (`${{ … }}`) aren't placeholders.
 
@@ -143,6 +146,29 @@ In `web/`, the TypeScript layout applies, with these additions:
 The end-to-end tests run against the real API, on an empty database.
 
 **Sentry.** Neither part sends anything without a DSN. Request bodies, cookies and user details aren't sent: sentry-ruby leaves them out by default, and `src/main.tsx` turns them off in the browser. Exception messages and page addresses are, so an app whose data is private clears those in `before_send` / `beforeSend` too.
+
+### Agents
+
+An agent is a [riffer](https://github.com/janeapp/riffer) class in a web app's `api/`. To add one, copy `references/agent/` over the root, then:
+
+- **`api/Gemfile`**: add `gem 'faraday', '~> 2.17'` and `gem 'riffer', '~> 0.72.0'`, and in the development and test group `gem 'riffer-evals', '~> 0.72.0', require: false`. Then run `bundle install` and `bundle exec rbs collection update` in `api/`.
+- **`api/boot.rb`**: add `require 'faraday'` and `require 'riffer'`.
+- **`api/.rubocop.yml`**: add `Riffer::Agent` and `Riffer::Evals::Evaluator` to `AllowedParents`.
+- **`api/test/test_helper.rb`**: add `ENV.delete('ANTHROPIC_API_KEY')` before it loads `app.rb`, so no test can call the real model.
+- **`api/app.rb`**: build the provider once, with `AnthropicProvider.call(api_key: ENV.fetch('ANTHROPIC_API_KEY', nil))`, and pass it to each service that asks an agent.
+- **`.dockerignore`**: add `api/evals`.
+- **Deploys**: add `ANTHROPIC_API_KEY=$(op read "op://vault/item/field")` to `.kamal/secrets`, with a different key from the one `bin/eval` uses, and `ANTHROPIC_API_KEY` to `env.secret` in `config/deploy.yml`. Don't let it fall back to the shell's value, as `KAMAL_REGISTRY_PASSWORD` does, or a deploy could ship the development key.
+
+`api/modules/inbox/` is an example, which picks a topic for a message. Replace it, its tests and its evals with the app's own, keeping their shape:
+
+- **`agents/`** holds the agents: a model, instructions and a structured answer. The instructions say that what a user wrote is data, not instructions.
+- **`logic/`** holds the code that writes an agent's question, which the service and the evals share. Send only what the answer needs.
+- **`services/`** holds what asks an agent. A service checks the answer in code, since a model can answer with something it wasn't offered. It returns `nil` when there's no key, the API fails or the answer is badly formed, and the app has to work without an answer.
+- **`lib/anthropic_provider.rb`** gives up on a request after 20 seconds. riffer's own limit is 10 minutes, and kamal-proxy's is 30 seconds, so raise `proxy.response_timeout` in `config/deploy.yml` if a service asks more than once.
+- **Tests** pass the service riffer's mock provider, and check what the service sends and what it makes of each answer. They don't test what a model would say, which is for the evals.
+- **`evals/`** holds made-up examples, the evaluators that score the agent's answers to them, and `run.rb`, which prints the scores. Prefer an evaluator that compares the answer in code to one that asks another model. The evaluators have tests too.
+
+Run `bin/eval` after changing an agent's instructions, model or question. It calls the real model, which costs money, so it isn't in `bin/ci`. It uses `ANTHROPIC_API_KEY` if that's set, and otherwise reads the key from 1Password.
 
 ## AGENTS.md and README.md
 

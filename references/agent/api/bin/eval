@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+ANTHROPIC_API_KEY=$(printenv ANTHROPIC_API_KEY || op read "{{anthropic_key_reference}}")
+export ANTHROPIC_API_KEY
+exec bundle exec ruby evals/run.rb
