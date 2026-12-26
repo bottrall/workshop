@@ -16,6 +16,7 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 | `bin/typecheck`            | Type-check the code                                                             |
 | `bin/generate`             | Regenerate the generated files                                                  |
 | `bin/build`                | Build what the repo ships                                                       |
+| `bin/eval`                 | Score the agents' answers from the real model, which costs money                |
 | `bin/check`                | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
 | `bin/ci`                   | Run exactly what CI runs, without fixes: run before pushing                     |
 | `bin/deploy`               | Put the latest release live                                                     |

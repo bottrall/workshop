@@ -24,6 +24,7 @@ Everything runs through `bin/`, never a tool directly.
 | `bin/typecheck`            | type-checks the code                                                                         |
 | `bin/generate`             | regenerates the generated files                                                              |
 | `bin/build`                | builds what the repo ships                                                                   |
+| `bin/eval`                 | scores the agents' answers from the real model, which costs money                            |
 | `bin/check`                | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
 | `bin/ci`                   | runs exactly what CI runs, without fixing anything: run it before you push                   |
 | `bin/deploy`               | puts the latest release live                                                                 |
