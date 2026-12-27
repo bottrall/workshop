@@ -37,12 +37,3 @@ PR titles are [Conventional Commits](https://www.conventionalcommits.org/) (`fea
 ## Releasing
 
 If the repo publishes releases (it has a `release-please-config.json`), they go through [release-please](https://github.com/googleapis/release-please). Every push to `main` updates its release PR, which bumps the version and writes the changelog section; merging that PR tags the release and publishes it. Never edit the version or `CHANGELOG.md` by hand.
-
-GitHub Actions opens the release PR with the default `GITHUB_TOKEN`, so GitHub holds its CI runs until someone with write access approves them. Each new commit needs approving again, and every push to `main` can add one, so approve once, when you're ready to merge and `release.yml` has finished on `main`. Press "Approve workflows to run" on the PR, or list the runs held for its latest commit and approve each one:
-
-```sh
-gh run list --commit "$(gh pr view <n> --json headRefOid --jq .headRefOid)" --status action_required
-gh api -X POST repos/{owner}/{repo}/actions/runs/<run-id>/approve
-```
-
-`gh` fills in `{owner}` and `{repo}` itself. GitHub documents the approve endpoint only for PRs from forks, so if it refuses, close and reopen the PR to run its checks.
