@@ -302,7 +302,14 @@ A project that publishes releases through release-please and `release.yml`:
 - **Don't rename.** A trusted publisher is tied to the workflow's file name and the environment, so renaming either stops publishing.
 - **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself, naming bottrall's RubyGems.org user ID.
 - **Web apps.** A web app with an API publishes an image to GHCR instead, tagged with the version, and differs in three ways. One job builds and publishes, since Kamal does both in one command, and the app's own build runs inside Docker, where it can't see the workflow's token. There's no `release` environment, since GHCR takes that token rather than a trusted publisher. And there's no `lockfile` job, since no lockfile holds the version. See [Deploying a web app](#deploying-a-web-app) for what comes next.
-- **CI on release PRs.** GitHub Actions opens the release PRs, which doesn't trigger CI. Close and reopen one to run its checks before merging.
+- **CI on release PRs.** GitHub Actions opens the release PRs with the default `GITHUB_TOKEN`, so GitHub holds their CI runs until someone with write access approves them. Before merging, press "Approve workflows to run" on the PR, or list the runs held for its latest commit and approve each one:
+
+  ```sh
+  gh run list --commit "$(gh pr view <n> --json headRefOid --jq .headRefOid)" --status action_required
+  gh api -X POST repos/bottrall/<name>/actions/runs/<run-id>/approve
+  ```
+
+  Each new commit on the PR needs approving again, including the `lockfile` job's. GitHub documents the approve endpoint only for PRs from forks, so if it refuses, close and reopen the PR to run its checks.
 
 ## Deploying a web app
 
