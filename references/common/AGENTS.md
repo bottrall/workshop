@@ -6,20 +6,20 @@
 
 Everything runs through its `bin/` script, never a tool directly (`rake`, `rubocop`, `steep`, `vitest`, `oxlint`, `tsc`, `vite`, `playwright`).
 
-| Script                     | What it does                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `bin/setup`                | Install dependencies on a fresh checkout                                        |
-| `bin/dev`                  | Run the app locally                                                             |
-| `bin/test [paths]`         | Run the tests; pass files to run only those                                     |
-| `bin/e2e [paths]`          | Run the end-to-end tests against a production build                             |
-| `bin/lint [--fix] [paths]` | Check lint and formatting; `--fix` fixes what it can                            |
-| `bin/typecheck`            | Type-check the code                                                             |
-| `bin/generate`             | Regenerate the generated files                                                  |
-| `bin/build`                | Build what the repo ships                                                       |
-| `bin/check`                | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
-| `bin/ci`                   | Run exactly what CI runs, without fixes: run before pushing                     |
-| `bin/deploy`               | Put the latest release live                                                     |
-| `bin/kamal <command>`      | Run any other Kamal command, such as `app logs` or `rollback <version>`         |
+| Script                     | What it does                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `bin/setup`                | Install dependencies on a fresh checkout                                                        |
+| `bin/dev`                  | Run the app locally                                                                             |
+| `bin/test [paths]`         | Run the tests; pass files to run only those                                                     |
+| `bin/e2e [paths]`          | Run the end-to-end tests against a production build                                             |
+| `bin/lint [--fix] [paths]` | Check lint and formatting; `--fix` fixes what it can                                            |
+| `bin/typecheck`            | Type-check the code                                                                             |
+| `bin/generate`             | Regenerate the generated files                                                                  |
+| `bin/build`                | Build what the repo ships                                                                       |
+| `bin/check`                | `bin/lint --fix`, then `bin/typecheck` and `bin/test` at once: run before calling a change done |
+| `bin/ci`                   | Run exactly what CI runs, without fixes: run before pushing                                     |
+| `bin/deploy`               | Put the latest release live                                                                     |
+| `bin/kamal <command>`      | Run any other Kamal command, such as `app logs` or `rollback <version>`                         |
 
 ## Layout
 

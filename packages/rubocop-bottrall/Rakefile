@@ -46,8 +46,3 @@ task :build do
     end
   end
 end
-
-desc 'Run everything CI runs'
-task ci: %i[lint typecheck build test]
-
-task default: :ci

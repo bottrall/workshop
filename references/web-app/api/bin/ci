@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source ../bin/lib/steps.sh
 
-bin/lint
-bin/typecheck
-TEST_ORDER_REPORT=1 bin/test
+export TEST_ORDER_REPORT=1
+status=0
+bin/generate || status=1
+run_at_once bin/lint bin/typecheck bin/test || status=1
+exit "$status"
