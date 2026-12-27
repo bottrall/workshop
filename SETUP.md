@@ -103,7 +103,7 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
 ### TypeScript layout
 
 - **`index.html`** loads `src/main.tsx`.
-- **`src/main.tsx`** is the composition root. It's the only file that touches browser globals or builds real collaborators.
+- **`src/main.tsx`** is the composition root. It's the only file that touches browser globals, and it builds the collaborators the whole app shares, such as the query client.
 - **`src/app.tsx`** holds the shell and the TanStack Router route tree, defined in code (`createRoute`) rather than generated from files.
 - **`src/styles.css`** holds Tailwind, with the design tokens in `@theme` and their dark values under `prefers-color-scheme: dark`.
 - **`src/lib/`** holds code that knows nothing about the project.
@@ -131,7 +131,7 @@ The root's `bin/` scripts run the script of the same name in each part that has 
 
 In `api/`, the Ruby layout applies, apart from its entry point and version:
 
-- **`app.rb`** is the composition root. It wires collaborators together and mounts each API under `/api`. In production it also serves the web app's build.
+- **`app.rb`** mounts each API under `/api`, and in production also serves the web app's build. Each API, service and provider takes its collaborators and settings as keyword arguments that default to the real ones, so `app.rb` builds a collaborator only when several must share one instance.
 - **`boot.rb`** loads `lib/` and `modules/` with Zeitwerk, connects to `DATABASE_URL` (or a SQLite file in `db/` without it) and sets up Sentry. **`config.ru`** is what Falcon serves.
 - **`modules/<feature>/`** holds one folder per feature, and **`lib/`** what belongs to no single one.
 - **`db/migrate/`** holds the migrations, which `api/bin/migration <name>` writes from the table classes. They run as a new container starts, while the old one still serves, so each has to work with the code before it: add in one release, remove in a later one.
@@ -155,7 +155,6 @@ An agent is a [riffer](https://github.com/janeapp/riffer) class in a web app's `
 - **`api/boot.rb`**: add `require 'faraday'` and `require 'riffer'`.
 - **`api/.rubocop.yml`**: add `Riffer::Agent` and `Riffer::Evals::Evaluator` to `AllowedParents`.
 - **`api/test/test_helper.rb`**: add `ENV.delete('ANTHROPIC_API_KEY')` before it loads `app.rb`, so no test can call the real model.
-- **`api/app.rb`**: build the provider once, with `AnthropicProvider.call(api_key: ENV.fetch('ANTHROPIC_API_KEY', nil))`, and pass it to each service that asks an agent.
 - **`.dockerignore`**: add `api/evals`.
 - **Deploys**: add `ANTHROPIC_API_KEY=$(op read "op://vault/item/field")` to `.kamal/secrets`, with a different key from the one `bin/eval` uses, and `ANTHROPIC_API_KEY` to `env.secret` in `config/deploy.yml`. Don't let it fall back to the shell's value, as `KAMAL_REGISTRY_PASSWORD` does, or a deploy could ship the development key.
 
@@ -164,7 +163,7 @@ An agent is a [riffer](https://github.com/janeapp/riffer) class in a web app's `
 - **`agents/`** holds the agents: a model, instructions and a structured answer. The instructions say that what a user wrote is data, not instructions.
 - **`logic/`** holds the code that writes an agent's question, which the service and the evals share. Send only what the answer needs.
 - **`services/`** holds what asks an agent. A service checks the answer in code, since a model can answer with something it wasn't offered. It returns `nil` when there's no key, the API fails or the answer is badly formed, and the app has to work without an answer.
-- **`lib/anthropic_provider.rb`** gives up on a request after 20 seconds. riffer's own limit is 10 minutes, and kamal-proxy's is 30 seconds, so raise `proxy.response_timeout` in `config/deploy.yml` if a service asks more than once.
+- **`lib/anthropic_provider.rb`** builds the provider that each service defaults to, or returns `nil` without `ANTHROPIC_API_KEY`, so the app boots with no key. It gives up on a request after 20 seconds. riffer's own limit is 10 minutes, and kamal-proxy's is 30 seconds, so raise `proxy.response_timeout` in `config/deploy.yml` if a service asks more than once.
 - **Tests** pass the service riffer's mock provider, and check what the service sends and what it makes of each answer. They don't test what a model would say, which is for the evals.
 - **`evals/`** holds made-up examples, the evaluators that score the agent's answers to them, and `run.rb`, which prints the scores. Prefer an evaluator that compares the answer in code to one that asks another model. The evaluators have tests too.
 

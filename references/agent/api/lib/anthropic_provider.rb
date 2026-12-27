@@ -9,7 +9,7 @@ module AnthropicProvider
 
   # @rbs api_key: String?
   # @rbs return: Riffer::Providers::Anthropic?
-  def call(api_key:)
+  def call(api_key: ENV.fetch('ANTHROPIC_API_KEY', nil))
     return unless api_key
 
     connection = Faraday.new(request: { timeout: SECONDS_TO_ANSWER })
