@@ -2,6 +2,9 @@ import { defineConfig, mergeConfig } from "vitest/config";
 
 import viteConfig from "./vite.config.ts";
 
+const testedEndToEnd = "src/main.tsx";
+const generatedByHeyApi = "src/api/**";
+
 export default mergeConfig(
   viteConfig,
   defineConfig({
@@ -15,7 +18,7 @@ export default mergeConfig(
         provider: "v8",
         reporter: ["text"],
         include: ["src/**/*.{ts,tsx}"],
-        exclude: ["src/main.tsx", "src/api/**"],
+        exclude: [testedEndToEnd, generatedByHeyApi],
         thresholds: {
           perFile: true,
           branches: 100,
