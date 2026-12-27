@@ -130,7 +130,7 @@ In both parts, `modules/<feature>/` holds one folder per feature (in `web/`, und
 Start `AGENTS.md` from [`references/common/AGENTS.md`](references/common/AGENTS.md):
 
 - fill in the name and description;
-- add only what every session needs to know as it starts, which doesn't include the layout, and rules for the whole repo that take judgement, so no linter can check them;
+- add only what every session needs to know as it starts, and rules for the whole repo that take judgement, so no linter can check them;
 - delete the rows for `bin/` scripts the repo doesn't have, and `## Ruby typing` in a repo without Ruby.
 
 `README.md` holds:
