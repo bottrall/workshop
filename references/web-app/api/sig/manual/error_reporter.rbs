@@ -1,3 +1,0 @@
-module ErrorReporter
-  extend ::ErrorReporter
-end

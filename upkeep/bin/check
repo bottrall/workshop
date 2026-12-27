@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source ../references/common/bin/lib/steps.sh
+source ../bin/lib/steps.sh
 
 status=0
 bin/lint --fix || status=1

@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")/.."
-source bin/lib/steps.sh
-
-build_then_e2e() { run_in_turn bin/build bin/e2e; }
-
-run_at_once bin/lint bin/typecheck bin/test build_then_e2e
