@@ -23,7 +23,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 - **RuboCop** through [`rubocop-bottrall`](packages/rubocop-bottrall/README.md), the shared style plus the `Bottrall/` cops.
 - **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`, and declaring any other gem's type a shipped signature names) and `sig/_private` (stubs for other gems' gaps: shipped in the gem, but RBS skips `_` directories, so they never reach a project that installs it).
 - **gem_rbs_collection**, pinned to one revision in `rbs_collection.yaml` so an upstream push can't break `bin/typecheck` with no gem change, for other gems' signatures.
-- **riffer** for agents, in an app that has one, with **riffer-evals** to score them. Both are pre-1.0, so pin them to the same minor version.
+- **riffer** for agents, in an app that has one, with **riffer-evals** to score them.
 - **Guard** to regenerate signatures on save (`bin/generate --watch`).
 - **Rake** for the tasks behind `bin/`.
 
@@ -34,7 +34,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 - **TypeScript**, strict, extending the shared `tsconfig` from [`@bottrall/oxlint-config`](packages/oxlint-config/README.md).
 - **oxlint** and **oxfmt** through `@bottrall/oxlint-config`.
 - **Vitest** with coverage enforced per file (the thresholds are in the reference [`vitest.config.ts`](references/typescript/vitest.config.ts)), and **Testing Library**. `bin/test` measures coverage only on a whole run, with no paths or flags, since a run of some files would fail every file it didn't reach. Tests sit beside the source as `*.test.ts(x)`.
-- **[MSW](https://mswjs.io)** to answer the requests an app's tests make, so they run the real code that calls the API. **[`@msw/data`](https://github.com/mswjs/data)** collections hold the test data when a screen reads back what it writes. An app that calls no API leaves both out.
+- **[MSW](https://mswjs.io)** to answer the requests an app's tests make, with **[`@msw/data`](https://github.com/mswjs/data)** when a screen reads back what it writes.
 - **React Compiler**, through Babel, for the dev server and builds, so components don't need `useMemo`, `useCallback` or `memo`. Vitest runs without it, because the branches it adds would count against coverage; the end-to-end tests cover the compiled build.
 - **Playwright** for end-to-end tests, run against the production build.
 - **Vite** for builds and the dev server.
@@ -42,15 +42,13 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 
 ### Web app with an API
 
-One repo with two parts, each a project of its own: a JSON API in `api/`, on the Ruby stack above, and a React app in `web/`, on the TypeScript one. One image holds both, and one server runs it, so there's no CORS.
+One repo with two parts: a JSON API in `api/`, on the Ruby stack above, and a React app in `web/`, on the TypeScript one. One image holds both, and one server runs it.
 
-- **[skyward](https://github.com/bottrall/skyward)** for the API, on **Falcon**. The RBS signatures are the API contract: requests are checked against them, and the web app's client is generated from them.
-- **SQLite** in WAL mode, one file on the server's own disk.
-- **[hey-api](https://heyapi.dev)** to generate the web app's API client: a typed function, a valibot schema, a **TanStack Query** query or mutation and, for the tests, an MSW handler for each endpoint. The client is committed, so an API change shows up in the PR, and one that breaks a screen fails `bin/typecheck`. It's pinned exactly, since it's pre-1.0.
-- **TanStack Query** for everything that comes from the server. React's own hooks hold only what belongs to the browser.
-- **[foreman](https://github.com/ddollar/foreman)** to run both parts together in `bin/dev`. It needs no terminal, so an agent or a script can start the app too.
+- **[skyward](https://github.com/bottrall/skyward)** for the API, on **Falcon**, with **SQLite**.
+- **[hey-api](https://heyapi.dev)** to generate the web app's API client from the API's signatures, and **TanStack Query** for everything that comes from the server.
+- **[foreman](https://github.com/ddollar/foreman)** to run both parts together in `bin/dev`.
 - **Docker** and **[Kamal](https://kamal-deploy.org)** to build, publish and deploy the image, through GitHub's container registry (GHCR).
-- **Sentry**, hosted, for errors and traces from both parts, with a project for each (`<name>-api` and `<name>-web`).
+- **Sentry** for errors and traces, with a project for each part (`<name>-api` and `<name>-web`). It gets exception messages as they are, so an app with private data has to clear them first.
 
 ## Reference files
 
@@ -60,7 +58,6 @@ One repo with two parts, each a project of its own: a JSON API in `api/`, on the
 | [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs |
 | [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs        |
 | [`references/web-app/`](references/web-app/)       | Web apps         | The root's `bin/` scripts, workflows, Dockerfile and Kamal config, and what differs in `api/` and `web/` |
-| [`references/agent/`](references/agent/)           | Apps with agents | An example agent for `api/`, with the service that calls it, their tests, and `bin/eval`                 |
 
 Start a new repo from `common/` and the stack's folder, or as [Web app layout](#web-app-layout) says, adapting each file to the project. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
 
@@ -71,8 +68,7 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
   - `{{description}}`: one sentence, with no single quotes, since the gemspec quotes it;
   - `{{year}}`: the year, for `LICENSE`;
   - `{{layout}}`: `AGENTS.md`'s `## Layout` section, as below;
-  - in a web app with an API: `{{domain}}`, where it's served; `{{host}}` and `{{ssh_user}}`, the server Kamal deploys to and the user it signs in as; `{{registry_token_reference}}`, the 1Password reference (`op://vault/item/field`) of the GitHub token the server pulls the image with; and `{{sentry_org}}`, `{{api_sentry_dsn}}` and `{{web_sentry_dsn}}`;
-  - in an app with an agent: `{{anthropic_key_reference}}`, the 1Password reference of the Anthropic key `bin/eval` uses.
+  - in a web app with an API: `{{domain}}`, where it's served; `{{host}}` and `{{ssh_user}}`, the server Kamal deploys to and the user it signs in as; and `{{sentry_org}}`, `{{api_sentry_dsn}}` and `{{web_sentry_dsn}}`.
 
   GitHub Actions expressions (`${{ … }}`) aren't placeholders.
 
@@ -111,7 +107,7 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
 - **`src/modules/<feature>/`** holds one flat folder per feature, imported from outside only through its `index.ts`.
 - **Imports** carry their `.ts` / `.tsx` extension and use `~/` for `src/`.
 
-In an app that calls an API, a test gives `apiServer` (from [`test/api-server.ts`](references/typescript/test/api-server.ts)) a handler for each request it makes, with `apiServer.use(…)`. A request with no handler fails the test, even when the screen hides the error. [`test/setup.ts`](references/typescript/test/setup.ts) checks as each test ends, so a test has to wait for any request that follows another. An app that calls no API deletes `test/api-server.ts`, `msw`, `@msw/data` and what `test/setup.ts` does with the server.
+An app that calls no API deletes `test/api-server.ts`, `msw`, `@msw/data` and what `test/setup.ts` does with the server.
 
 Coverage leaves out only `src/main.tsx`, which can't run without a page and real collaborators. The end-to-end tests cover it.
 
@@ -126,51 +122,9 @@ Put the repo together in this order, so that a later file replaces an earlier on
 
 Then create `api/modules/` and `api/db/migrate/`, each with a `.keep` until it has files, run `bin/setup`, and commit what `bin/generate` writes.
 
-The root's `bin/` scripts run the script of the same name in each part that has one. `bin/lint` takes `--fix` and `bin/e2e` takes Playwright's flags, but none of them takes paths: to run some files, use the part's own script, with paths relative to that part (`api/bin/test test/app_test.rb`). So take `[paths]` and "pass files to run only those" off their rows in `AGENTS.md` and `CONTRIBUTING.md`.
+The root's `bin/` scripts take no paths, so take `[paths]` and "pass files to run only those" off their rows in `AGENTS.md` and `CONTRIBUTING.md`. `bin/ci` builds the image, so it needs Docker with Buildx.
 
-`bin/dev` runs each line of `Procfile` with foreman, which comes from `api/`'s bundle. foreman gives each process a `PORT` of its own, so the API's line sets it back to 9292, where Vite's proxy looks for it. When a line starts with a `cd`, `exec` the command after it, or stopping foreman can leave that command running.
-
-`bin/build` builds the image, which builds the web app inside it. It needs Docker with Buildx, so `bin/ci` does too.
-
-In `api/`, the Ruby layout applies, apart from its entry point and version:
-
-- **`app.rb`** mounts each API under `/api`, and in production also serves the web app's build. Each API, service and provider takes its collaborators and settings as keyword arguments that default to the real ones, so `app.rb` builds a collaborator only when several must share one instance.
-- **`boot.rb`** loads `lib/` and `modules/` with Zeitwerk, connects to `DATABASE_URL` (or a SQLite file in `db/` without it) and sets up Sentry. **`config.ru`** is what Falcon serves.
-- **`modules/<feature>/`** holds one folder per feature, and **`lib/`** what belongs to no single one.
-- **`db/migrate/`** holds the migrations, which `api/bin/migration <name>` writes from the table classes. They run as a new container starts, while the old one still serves, so each has to work with the code before it: add in one release, remove in a later one.
-- **`app.rb`, `boot.rb` and every file in `lib/` and `modules/`** start with `# rbs_inline: enabled`, since `skyward check` runs rbs-inline without `--opt-out`. `bin/dev` rewrites `sig/generated` as the code changes, so there's no Guard.
-
-In `web/`, the TypeScript layout applies, with these additions:
-
-- **`src/api/`** is the generated client. After changing an endpoint, run `bin/generate` and commit the result; `web/bin/check-client` fails when the two differ. Coverage and the linters leave it out, since it's hey-api's code. Never write a `fetch` by hand. Tests answer requests with the handlers in `src/api/msw.gen.ts` and build their `@msw/data` collections on the schemas in `src/api/valibot.gen.ts`, so test data has to fit the API's types. To answer with an error, give the handler a function: a plain body can only be a success.
-- **`src/app.tsx`** exports the `router` that `src/main.tsx` renders.
-- **`src/lib/query-client.ts`** marks every query stale after any successful mutation, so nobody keeps a list of which screen depends on what.
-
-The end-to-end tests run against the real API, on an empty database.
-
-**Sentry.** Neither part sends anything without a DSN. Request bodies, cookies and user details aren't sent: sentry-ruby leaves them out by default, and `src/main.tsx` turns them off in the browser. Exception messages and page addresses are, so an app whose data is private clears those in `before_send` / `beforeSend` too.
-
-### Agents
-
-An agent is a [riffer](https://github.com/janeapp/riffer) class in a web app's `api/`. To add one, copy `references/agent/` over the root, then:
-
-- **`api/Gemfile`**: add `gem 'faraday', '~> 2.17'` and `gem 'riffer', '~> 0.72.0'`, and in the development and test group `gem 'riffer-evals', '~> 0.72.0', require: false`. Then run `bundle install` and `bundle exec rbs collection update` in `api/`.
-- **`api/boot.rb`**: add `require 'faraday'` and `require 'riffer'`.
-- **`api/.rubocop.yml`**: add `Riffer::Agent` and `Riffer::Evals::Evaluator` to `AllowedParents`.
-- **`api/test/test_helper.rb`**: add `ENV.delete('ANTHROPIC_API_KEY')` before it loads `app.rb`, so no test can call the real model.
-- **`.dockerignore`**: add `api/evals`.
-- **Deploys**: add `ANTHROPIC_API_KEY=$(op read "op://vault/item/field")` to `.kamal/secrets`, with a different key from the one `bin/eval` uses, and `ANTHROPIC_API_KEY` to `env.secret` in `config/deploy.yml`. Don't let it fall back to the shell's value, as `KAMAL_REGISTRY_PASSWORD` does, or a deploy could ship the development key.
-
-`api/modules/inbox/` is an example, which picks a topic for a message. Replace it, its tests and its evals with the app's own, keeping their shape:
-
-- **`agents/`** holds the agents: a model, instructions and a structured answer. The instructions say that what a user wrote is data, not instructions.
-- **`logic/`** holds the code that writes an agent's question, which the service and the evals share. Send only what the answer needs.
-- **`services/`** holds what asks an agent. A service checks the answer in code, since a model can answer with something it wasn't offered. It returns `nil` when there's no key, the API fails or the answer is badly formed, and the app has to work without an answer.
-- **`lib/anthropic_provider.rb`** builds the provider that each service defaults to, or returns `nil` without `ANTHROPIC_API_KEY`, so the app boots with no key. It gives up on a request after 20 seconds. riffer's own limit is 10 minutes, and kamal-proxy's is 30 seconds, so raise `proxy.response_timeout` in `config/deploy.yml` if a service asks more than once.
-- **Tests** pass the service riffer's mock provider, and check what the service sends and what it makes of each answer. They don't test what a model would say, which is for the evals.
-- **`evals/`** holds made-up examples, the evaluators that score the agent's answers to them, and `run.rb`, which prints the scores. Prefer an evaluator that compares the answer in code to one that asks another model. The evaluators have tests too.
-
-Run `bin/eval` after changing an agent's instructions, model or question. It calls the real model, which costs money, so it isn't in `bin/ci`. It uses `ANTHROPIC_API_KEY` if that's set, and otherwise reads the key from 1Password.
+In both parts, `modules/<feature>/` holds one folder per feature (in `web/`, under `src/`) and `lib/` what belongs to no single one. In `api/`, start `app.rb`, `boot.rb` and every file in those two with `# rbs_inline: enabled`, or their types aren't checked. A migration runs while the old version still serves, so add in one release and remove in a later one.
 
 ## AGENTS.md and README.md
 
@@ -304,15 +258,13 @@ A project that publishes releases through release-please and `release.yml`:
 - **Don't rename.** A trusted publisher is tied to the workflow's file name and the environment, so renaming either stops publishing.
 - **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself, naming bottrall's RubyGems.org user ID.
 - **npm version.** npm's trusted publishing needs npm 11.5.1 or later, so `release.yml` installs one before it publishes.
-- **Web apps.** A web app with an API publishes an image to GHCR instead, tagged with the version, and differs in three ways. One job builds and publishes, since Kamal does both in one command, and the app's own build runs inside Docker, where it can't see the workflow's token. There's no `release` environment, since GHCR takes that token rather than a trusted publisher. And there's no `lockfile` job, since no lockfile holds the version. See [Deploying a web app](#deploying-a-web-app) for what comes next.
+- **Web apps.** A web app with an API publishes an image to GHCR instead, so it needs no `release` environment, trusted publisher or `lockfile` job. Then [deploy it](#deploying-a-web-app).
 
 ## Deploying a web app
 
-`bin/deploy` puts the latest release live, from any machine that can SSH to the server and is signed in to the GitHub and 1Password CLIs. It checks out that release, so the config matches the image, then has Kamal pull the image and switch over once `/api/up` answers. `bin/kamal` runs any other Kamal command: `bin/kamal rollback <version>` goes back to an earlier container, but doesn't undo a migration.
+`bin/deploy` puts the latest release live, from any machine that can SSH to the server and is signed in to the GitHub CLI. Before the first deploy, ask the user for:
 
-Before the first deploy, ask the user for:
-
-- **A registry token**, a classic GitHub token limited to `read:packages`, saved in 1Password. `.kamal/secrets` reads it on each deploy, so no machine keeps a copy. A new secret goes there the same way, and under `env: secret:` in `config/deploy.yml`.
-- **`SENTRY_AUTH_TOKEN`**, a Sentry organization token, as a secret on the repository. The release build uploads the web app's source maps with it, and without it stack traces stay minified.
-- **`/srv/<name>`** on the server, owned by user and group 1000, which the container runs as. It holds the database, and a snapshot of it from before each of the last five releases. A snapshot isn't a backup: set that up separately.
-- **A reverse proxy** on the server that handles TLS for the domain and passes requests to kamal-proxy at `127.0.0.1:8080`. Without one, set `ssl: true` and delete `run:` in `config/deploy.yml`, and kamal-proxy gets its own certificate, as long as the domain is reachable from the internet.
+- **`~/.config/<name>/production.env`** on that machine, a file of `NAME='value'` lines that only they can read. It holds `KAMAL_REGISTRY_PASSWORD`, a classic GitHub token limited to `read:packages`. A new secret goes there, in `.kamal/secrets` as `NAME=$NAME`, and under `env: secret:` in `config/deploy.yml`. Never ask for a value in the chat.
+- **`SENTRY_AUTH_TOKEN`**, a Sentry organization token, as a secret on the repository, for uploading the web app's source maps.
+- **`/srv/<name>`** on the server, owned by user and group 1000. It holds the database. Set up its backup separately.
+- **A reverse proxy** on the server that handles TLS for the domain and passes requests to `127.0.0.1:8080`. Without one, set `ssl: true` and delete `run:` in `config/deploy.yml`, as long as the domain is reachable from the internet.

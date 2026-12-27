@@ -1,3 +1,0 @@
-module AnthropicProvider
-  extend ::AnthropicProvider
-end
