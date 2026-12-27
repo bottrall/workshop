@@ -175,7 +175,7 @@ Run `bin/eval` after changing an agent's instructions, model or question. It cal
 Start `AGENTS.md` from [`references/common/AGENTS.md`](references/common/AGENTS.md):
 
 - fill in the name and description;
-- write `## Layout` for the repo: where things go, as in the layout sections above, then the repo's own rules, such as `## Releasing` when it publishes (release-please opens the release PR; never edit the version or `CHANGELOG.md` by hand);
+- write `## Layout` for the repo: where things go, as in the layout sections above, then the repo's own rules, such as `## Releasing` when it publishes (never edit the version or `CHANGELOG.md` by hand; `CONTRIBUTING.md`'s Releasing says how to release);
 - delete the rows for `bin/` scripts the repo doesn't have, and `## Ruby typing` in a repo without Ruby.
 
 `README.md` holds:
@@ -303,14 +303,7 @@ A project that publishes releases through release-please and `release.yml`:
 - **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself, naming bottrall's RubyGems.org user ID.
 - **npm version.** npm's trusted publishing needs npm 11.5.1 or later, so `release.yml` installs one before it publishes.
 - **Web apps.** A web app with an API publishes an image to GHCR instead, tagged with the version, and differs in three ways. One job builds and publishes, since Kamal does both in one command, and the app's own build runs inside Docker, where it can't see the workflow's token. There's no `release` environment, since GHCR takes that token rather than a trusted publisher. And there's no `lockfile` job, since no lockfile holds the version. See [Deploying a web app](#deploying-a-web-app) for what comes next.
-- **CI on release PRs.** GitHub Actions opens the release PRs with the default `GITHUB_TOKEN`, so GitHub holds their CI runs until someone with write access approves them. Before merging, press "Approve workflows to run" on the PR, or list the runs held for its latest commit and approve each one:
-
-  ```sh
-  gh run list --commit "$(gh pr view <n> --json headRefOid --jq .headRefOid)" --status action_required
-  gh api -X POST repos/bottrall/<name>/actions/runs/<run-id>/approve
-  ```
-
-  Each new commit on the PR needs approving again, including the `lockfile` job's. GitHub documents the approve endpoint only for PRs from forks, so if it refuses, close and reopen the PR to run its checks.
+- **CI on release PRs.** GitHub holds a release PR's CI runs for approval. The reference `CONTRIBUTING.md`'s [Releasing](references/common/CONTRIBUTING.md#releasing) says how to approve them.
 
 ## Deploying a web app
 
