@@ -177,7 +177,7 @@ Run `bin/eval` after changing an agent's instructions, model or question. It cal
 Start `AGENTS.md` from [`references/common/AGENTS.md`](references/common/AGENTS.md):
 
 - fill in the name and description;
-- write `## Layout` for the repo: where things go, as in the layout sections above, then the repo's own rules, such as `## Releasing` when it publishes (release-please opens the release PR; never edit the version or `CHANGELOG.md` by hand);
+- write `## Layout` for the repo: where things go, as in the layout sections above, then the repo's own rules;
 - delete the rows for `bin/` scripts the repo doesn't have, and `## Ruby typing` in a repo without Ruby.
 
 `README.md` holds:
@@ -303,8 +303,8 @@ A project that publishes releases through release-please and `release.yml`:
 - **Trusted publisher.** Before the first release PR is merged, the user adds a pending trusted publisher on the registry it publishes to: repository `bottrall/<name>`, workflow `release.yml`, environment `release`. Ask them to, and wait for confirmation.
 - **Don't rename.** A trusted publisher is tied to the workflow's file name and the environment, so renaming either stops publishing.
 - **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself, naming bottrall's RubyGems.org user ID.
+- **npm version.** npm's trusted publishing needs npm 11.5.1 or later, so `release.yml` installs one before it publishes.
 - **Web apps.** A web app with an API publishes an image to GHCR instead, tagged with the version, and differs in three ways. One job builds and publishes, since Kamal does both in one command, and the app's own build runs inside Docker, where it can't see the workflow's token. There's no `release` environment, since GHCR takes that token rather than a trusted publisher. And there's no `lockfile` job, since no lockfile holds the version. See [Deploying a web app](#deploying-a-web-app) for what comes next.
-- **CI on release PRs.** GitHub Actions opens the release PRs, which doesn't trigger CI. Close and reopen one to run its checks before merging.
 
 ## Deploying a web app
 
