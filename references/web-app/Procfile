@@ -1,0 +1,2 @@
+api: cd api && PORT=9292 exec bundle exec skyward serve
+web: web/bin/dev
