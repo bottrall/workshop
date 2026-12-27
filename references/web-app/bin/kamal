@@ -2,4 +2,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/../api"
 
-exec bundle exec bash -c 'cd .. && exec kamal "$@"' kamal "$@"
+exec bundle exec dotenv -i -o -f ~/.config/{{name}}/production.env bash -c 'cd .. && exec kamal "$@"' kamal "$@"
