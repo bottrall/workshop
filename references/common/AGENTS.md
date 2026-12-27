@@ -38,7 +38,9 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 
 ### Dependency injection
 
-Don't construct or reach for collaborators inside a function or class: accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations at the **application edge**: `main`, the entry point, a composition root. Take the field you read, not the record that holds it.
+Don't construct or reach for collaborators in a function or class body: accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations in a parameter's default value, or at the **application edge**: `main`, the entry point, a composition root. Take the field you read, not the record that holds it.
+
+A default builds the real collaborator (`check_invite: CheckInvite.new`) or reads the setting (`origin: ENV.fetch('ORIGIN')`), so only a test with a fake has to pass one. Each call that uses a default builds a new instance, so when callers must share one, build it at the edge and pass it in.
 
 **Smell:** a long parameter list is a sign the unit does too much. Treat it as a question, not a limit: when you add a parameter to a list that's already long, or meet one, work out why it grew. Usually some parameters are only passed through to another call, different parts of the body use different groups of them, or callers always pass some together. Fix the cause: split the unit by responsibility, pass the collaborator that owns the passed-through values, or, if callers already treat a group as one thing, name it as a real concept. Never hide the count in a hash, a `Data` bag or `**options` that exists only to carry the parameters.
 

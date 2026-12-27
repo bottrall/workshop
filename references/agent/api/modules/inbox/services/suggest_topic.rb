@@ -7,7 +7,7 @@ class Inbox::Services::SuggestTopic
 
   # @rbs provider: Riffer::Providers::Anthropic?
   # @rbs return: void
-  def initialize(provider:)
+  def initialize(provider: AnthropicProvider.call)
     @provider = provider
   end
 
