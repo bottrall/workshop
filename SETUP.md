@@ -67,7 +67,6 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
   - `{{require_path}}`: the entry point under `lib/`, e.g. `riffer/rig`;
   - `{{description}}`: one sentence, with no single quotes, since the gemspec quotes it;
   - `{{year}}`: the year, for `LICENSE`;
-  - `{{layout}}`: `AGENTS.md`'s `## Layout` section, as below;
   - in a web app with an API: `{{domain}}`, where it's served; `{{host}}` and `{{ssh_user}}`, the server Kamal deploys to and the user it signs in as; and `{{sentry_org}}`, `{{api_sentry_dsn}}` and `{{web_sentry_dsn}}`.
 
   GitHub Actions expressions (`${{ … }}`) aren't placeholders.
@@ -131,7 +130,7 @@ In both parts, `modules/<feature>/` holds one folder per feature (in `web/`, und
 Start `AGENTS.md` from [`references/common/AGENTS.md`](references/common/AGENTS.md):
 
 - fill in the name and description;
-- write `## Layout` for the repo: where things go, as in the layout sections above, then the repo's own rules;
+- add only what every session needs to know as it starts, which doesn't include the layout, and rules for the whole repo that take judgement, so no linter can check them;
 - delete the rows for `bin/` scripts the repo doesn't have, and `## Ruby typing` in a repo without Ruby.
 
 `README.md` holds:
