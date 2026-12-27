@@ -37,7 +37,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 - **[MSW](https://mswjs.io)** to answer the requests an app's tests make, so they run the real code that calls the API. **[`@msw/data`](https://github.com/mswjs/data)** collections hold the test data when a screen reads back what it writes. An app that calls no API leaves both out.
 - **React Compiler**, through Babel, for the dev server and builds, so components don't need `useMemo`, `useCallback` or `memo`. Vitest runs without it, because the branches it adds would count against coverage; the end-to-end tests cover the compiled build.
 - **Playwright** for end-to-end tests, run against the production build.
-- **Vite** for builds and the dev server, and **mprocs** when `bin/dev` runs more than one process.
+- **Vite** for builds and the dev server.
 - **React**, with its own hooks for state, **TanStack Router** for routing, **Tailwind** with design tokens in `@theme`, and **valibot** to parse anything from outside.
 
 ### Web app with an API
@@ -48,6 +48,7 @@ One repo with two parts, each a project of its own: a JSON API in `api/`, on the
 - **SQLite** in WAL mode, one file on the server's own disk.
 - **[hey-api](https://heyapi.dev)** to generate the web app's API client: a typed function, a valibot schema, a **TanStack Query** query or mutation and, for the tests, an MSW handler for each endpoint. The client is committed, so an API change shows up in the PR, and one that breaks a screen fails `bin/typecheck`. It's pinned exactly, since it's pre-1.0.
 - **TanStack Query** for everything that comes from the server. React's own hooks hold only what belongs to the browser.
+- **[foreman](https://github.com/ddollar/foreman)** to run both parts together in `bin/dev`. It needs no terminal, so an agent or a script can start the app too.
 - **Docker** and **[Kamal](https://kamal-deploy.org)** to build, publish and deploy the image, through GitHub's container registry (GHCR).
 - **Sentry**, hosted, for errors and traces from both parts, with a project for each (`<name>-api` and `<name>-web`).
 
@@ -126,6 +127,8 @@ Put the repo together in this order, so that a later file replaces an earlier on
 Then create `api/modules/` and `api/db/migrate/`, each with a `.keep` until it has files, run `bin/setup`, and commit what `bin/generate` writes.
 
 The root's `bin/` scripts run the script of the same name in each part that has one. `bin/lint` takes `--fix` and `bin/e2e` takes Playwright's flags, but none of them takes paths: to run some files, use the part's own script, with paths relative to that part (`api/bin/test test/app_test.rb`). So take `[paths]` and "pass files to run only those" off their rows in `AGENTS.md` and `CONTRIBUTING.md`.
+
+`bin/dev` runs each line of `Procfile` with foreman, which comes from `api/`'s bundle. foreman gives each process a `PORT` of its own, so the API's line sets it back to 9292, where Vite's proxy looks for it. When a line starts with a `cd`, `exec` the command after it, or stopping foreman can leave that command running.
 
 `bin/build` builds the image, which builds the web app inside it. It needs Docker with Buildx, so `bin/ci` does too.
 

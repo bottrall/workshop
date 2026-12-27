@@ -30,7 +30,6 @@
     "eslint-plugin-jest-dom": "^5.10.2",
     "eslint-plugin-testing-library": "^7.16.2",
     "happy-dom": "^21.0.4",
-    "mprocs": "^0.9.6",
     "msw": "^3.0.13",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.96.0",
