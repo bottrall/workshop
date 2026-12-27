@@ -21,10 +21,6 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 | `bin/deploy`               | Put the latest release live                                                                     |
 | `bin/kamal <command>`      | Run any other Kamal command, such as `app logs` or `rollback <version>`                         |
 
-## Layout
-
-{{layout}}
-
 ## Code style
 
 - Prefer functional style: enumerable / array methods (`map`, `filter`, etc.) over manual loops for building a value.
