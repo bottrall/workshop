@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source bin/lib/each.sh
+source references/common/bin/lib/steps.sh
 
-status=0
-run_in_each_package ci || status=1
-exit "$status"
+export TEST_ORDER_REPORT=1
+run_at_once bin/lint bin/typecheck bin/build bin/test

@@ -7,7 +7,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 ### Every repo
 
 - **GitHub**, under `bottrall`, with **GitHub Actions** for CI and releases. Third-party Actions are pinned to commit hashes, with the version in a comment, and Renovate keeps them current; `bottrall/workshop`'s fix workflow stays on `@main`.
-- **`bin/` scripts** for every task (setup, test, lint, typecheck, build, …). People, CI and agents run the same commands, so a local pass means a CI pass: `bin/ci` runs each `run: bin/...` line of `.github/workflows/ci.yml` in order, so a check added to CI runs locally too.
+- **`bin/` scripts** for every task (setup, test, lint, typecheck, build, …). People, CI and agents run the same commands, so a local pass means a CI pass: `bin/ci` runs the same checks as `.github/workflows/ci.yml`, so add a check to both. It runs them at once, with `run_at_once` from [`bin/lib/steps.sh`](references/common/bin/lib/steps.sh), which prints each one's output together and fails if any failed. Steps that write the same files go in one function, one after another, with `run_in_turn`.
 - **Conventional Commits** PR titles, squash-merged, so each title becomes the commit on `main`.
 - **release-please** for anything that publishes: it turns those titles into the version bump and changelog. A gem or npm package publishes through the registry's **trusted publishing**, so no API key is stored anywhere.
 - **Renovate**, configured and run centrally from `bottrall/workshop`, for weekly dependency updates.
@@ -52,12 +52,12 @@ One repo with two parts: a JSON API in `api/`, on the Ruby stack above, and a Re
 
 ## Reference files
 
-| Folder                                             | For              | What's in it                                                                                             |
-| -------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| [`references/common/`](references/common/)         | every repo       | `AGENTS.md`, the shared workflows and the repo docs                                                      |
-| [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs |
-| [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs        |
-| [`references/web-app/`](references/web-app/)       | Web apps         | The root's `bin/` scripts, workflows, Dockerfile and Kamal config, and what differs in `api/` and `web/` |
+| Folder                                             | For              | What's in it                                                                                                |
+| -------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`references/common/`](references/common/)         | every repo       | `AGENTS.md`, the shared workflows, the repo docs and `bin/lib/steps.sh`, which `bin/ci` and `bin/check` use |
+| [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs    |
+| [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs           |
+| [`references/web-app/`](references/web-app/)       | Web apps         | The root's `bin/` scripts, workflows, Dockerfile and Kamal config, and what differs in `api/` and `web/`    |
 
 Start a new repo from `common/` and the stack's folder, or as [Web app layout](#web-app-layout) says, adapting each file to the project. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
 
@@ -122,7 +122,7 @@ Put the repo together in this order, so that a later file replaces an earlier on
 
 Then create `api/modules/` and `api/db/migrate/`, each with a `.keep` until it has files, run `bin/setup`, and commit what `bin/generate` writes.
 
-The root's `bin/` scripts take no paths, so take `[paths]` and "pass files to run only those" off their rows in `AGENTS.md` and `CONTRIBUTING.md`. `bin/ci` builds the image, so it needs Docker with Buildx.
+The root's `bin/` scripts take no paths, so take `[paths]` and "pass files to run only those" off their rows in `AGENTS.md` and `CONTRIBUTING.md`. `bin/ci` builds the image, so it needs Docker with Buildx. It lists its steps itself, so add a check that only one part has there as well as to that part's `bin/ci` and `ci.yml`. It also runs `api/bin/generate` first, and `bin/check` runs it after `bin/lint --fix`, because several steps rewrite stale signatures while others read them. So say on both rows that they regenerate `api/sig/generated`.
 
 In both parts, `modules/<feature>/` holds one folder per feature (in `web/`, under `src/`) and `lib/` what belongs to no single one. In `api/`, start `app.rb`, `boot.rb` and every file in those two with `# rbs_inline: enabled`, or their types aren't checked. A migration runs while the old version still serves, so add in one release and remove in a later one.
 

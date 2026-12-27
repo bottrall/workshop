@@ -165,7 +165,7 @@ Everything runs through `bin/`, from this directory:
 | `bin/lint [--fix] [paths]` | oxlint with this package's own `base.json`, and `oxfmt --check` (`--fix` fixes both).                   |
 | `bin/build`                | `pnpm pack` into a temp dir and check the tarball's contents.                                           |
 | `bin/check`                | `bin/lint --fix`, then `bin/test`.                                                                      |
-| `bin/ci`                   | What CI runs: `bin/lint`, `bin/test`, `bin/build`.                                                      |
+| `bin/ci`                   | What CI runs: `bin/lint`, `bin/test`, `bin/build`, at once.                                             |
 
 A rule's tests are a fixture directory, `test/fixtures/rules/<rule>/`: files named `invalid*` mark each line the rule must report with `✗`, and every other file must not be reported at all.
 

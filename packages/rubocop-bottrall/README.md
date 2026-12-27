@@ -93,8 +93,8 @@ Bottrall/RbsInlineForm:
 | `bin/typecheck`            | Check `sig/` and the RBS collection are current, lint `sig/`, then type-check `lib/` with Steep                                           |
 | `bin/generate`             | Regenerate `sig/generated` from the rbs-inline annotations in `lib/`                                                                      |
 | `bin/build`                | Build the gem into `pkg/`, install it into an empty `GEM_HOME`, and check it loads                                                        |
-| `bin/check`                | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`                                                                                   |
-| `bin/ci`                   | What CI runs: lint, typecheck, build, tests; also prints the test order to follow where a `describe` differs                              |
+| `bin/check`                | `bin/lint --fix`, then `bin/typecheck` and `bin/test` at once                                                                             |
+| `bin/ci`                   | What CI runs, at once: lint, typecheck, build, tests; also prints the test order to follow where a `describe` differs                     |
 
 ## Contributing
 

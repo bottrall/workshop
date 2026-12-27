@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source bin/lib/each.sh
+source bin/lib/steps.sh
 
+build_web_then_e2e() { run_in_turn web/bin/build bin/e2e; }
+
+export TEST_ORDER_REPORT=1
 status=0
-run_in_each_part ci || status=1
-bin/build || status=1
+api/bin/generate || status=1
+run_at_once bin/lint bin/typecheck bin/build web/bin/check-client build_web_then_e2e bin/test || status=1
 exit "$status"
