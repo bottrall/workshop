@@ -1,3 +1,0 @@
-module TraceSampler
-  extend ::TraceSampler
-end
