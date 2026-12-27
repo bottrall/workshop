@@ -1,6 +1,15 @@
 # Setting up a project
 
-How to set up a new bottrall project: the technologies to use, the reference files in [`references/`](references/), and everything outside the code (GitHub settings, Renovate, releases). There's no generator. Start from the references, adapt them to the project, and follow the steps here.
+How to set up a new bottrall project: the default choices, the technologies to use, the reference files in [`references/`](references/), and everything outside the code (GitHub settings, Renovate, releases). There's no generator. Start from the references, adapt them to the project, and follow the steps here.
+
+## Default choices
+
+Start planning from these:
+
+- **Ruby first.** Prefer a Ruby tool where one does the job.
+- **Libraries over hand-rolled code.** Use a library rather than writing what it does.
+- **No extras.** Unless the user asks, don't add a command-line tool, extra folders, or barrel files other than the `index.ts` of a feature in `src/modules/`.
+- **Modules, then layers.** In `api/`, group code by module, then by layer: `services/` goes inside `api/modules/<feature>/`, not beside it.
 
 ## Technologies
 

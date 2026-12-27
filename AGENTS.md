@@ -18,7 +18,7 @@ Everything runs through `bin/`, never a tool directly. Each package also has its
 
 ## Setting up a project
 
-Follow [`SETUP.md`](SETUP.md). It lists the technologies, the reference files in `references/`, the GitHub settings, onboarding onto Renovate, and releases.
+Follow [`SETUP.md`](SETUP.md). It lists the default choices, the technologies, the reference files in `references/`, the GitHub settings, onboarding onto Renovate, and releases.
 
 ## Changing workshop
 
