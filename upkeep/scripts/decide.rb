@@ -20,7 +20,10 @@ decision =
       max_attempts: Integer(ENV.fetch('MAX_ATTEMPTS'))
     )
   when 'mechanical-patch'
-    Upkeep::PatchReview.decide_mechanical(Upkeep::RawDiff.parse(File.binread(args.fetch(0))))
+    Upkeep::PatchReview.decide_mechanical(
+      Upkeep::RawDiff.parse(File.binread(args.fetch(0))),
+      ruby_directory: ENV.fetch('RUBY_DIRECTORY')
+    )
   when 'agent-patch'
     Upkeep::PatchReview.decide_agent(
       Upkeep::RawDiff.parse(File.binread(args.fetch(0))),

@@ -10,9 +10,10 @@ module Upkeep::PatchReview
   ].freeze #: Array[String]
 
   # @rbs changes: Array[Upkeep::RawDiff::Change]
+  # @rbs ruby_directory: String
   # @rbs return: String
-  def decide_mechanical(changes)
-    reason = mode_refusal(changes) || mechanical_refusal(changes)
+  def decide_mechanical(changes, ruby_directory:)
+    reason = mode_refusal(changes) || mechanical_refusal(changes, ruby_directory)
     reason ? "refuse #{reason}" : 'push'
   end
 
@@ -52,10 +53,12 @@ module Upkeep::PatchReview
   end
 
   # @rbs changes: Array[Upkeep::RawDiff::Change]
+  # @rbs ruby_directory: String
   # @rbs return: String?
-  def mechanical_refusal(changes)
-    if changes.map { |change| File.basename(change.path) } != ['rbs_collection.lock.yaml']
-      'a scripted fix may only change rbs_collection.lock.yaml'
+  def mechanical_refusal(changes, ruby_directory)
+    lockfile = Pathname(ruby_directory).join('rbs_collection.lock.yaml').to_s
+    if changes.map(&:path) != [lockfile]
+      "a scripted fix may only change #{lockfile}"
     elsif executable?(changes)
       'a scripted fix may not make files executable'
     end

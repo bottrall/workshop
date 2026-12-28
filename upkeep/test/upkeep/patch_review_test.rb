@@ -10,7 +10,9 @@ describe Upkeep::PatchReview do
   describe '.decide_mechanical' do
     let(:lockfile) { 'rbs_collection.lock.yaml' }
 
-    def decide(*changes) = Upkeep::PatchReview.decide_mechanical(changes)
+    def decide(*changes, ruby_directory: '.')
+      Upkeep::PatchReview.decide_mechanical(changes, ruby_directory:)
+    end
 
     it 'refuses a symlink' do
       assert_match(/\Arefuse .*regular file/, decide(change(lockfile, new_mode: '120000')))
@@ -20,18 +22,23 @@ describe Upkeep::PatchReview do
       assert_match(/\Arefuse .*only change/, decide(change('app.rb'), change(lockfile)))
     end
 
-    it 'refuses a second lockfile' do
-      assert_match(/\Arefuse .*only change/, decide(change(lockfile), change("api/#{lockfile}")))
+    it 'refuses a lockfile in any other folder' do
+      assert_equal(
+        'refuse a scripted fix may only change api/rbs_collection.lock.yaml',
+        decide(change(".github/workflows/#{lockfile}"), ruby_directory: 'api')
+      )
     end
 
     it 'refuses an executable lockfile' do
       assert_match(/\Arefuse .*executable/, decide(change(lockfile, new_mode: '100755')))
     end
 
-    ['', 'api/'].each do |folder|
-      it "pushes #{folder}rbs_collection.lock.yaml" do
-        assert_equal 'push', decide(change("#{folder}#{lockfile}"))
-      end
+    it 'pushes the lockfile at the root' do
+      assert_equal 'push', decide(change(lockfile))
+    end
+
+    it "pushes the lockfile in the repo's Ruby folder" do
+      assert_equal 'push', decide(change("api/#{lockfile}"), ruby_directory: 'api')
     end
   end
 

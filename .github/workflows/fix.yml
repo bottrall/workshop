@@ -51,6 +51,7 @@ env:
   BASE: ${{ github.event.repository.default_branch }}
   HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
   SAFE_PATHS: ${{ inputs.safe-paths }}
+  RUBY_DIRECTORY: ${{ inputs.ruby-directory }}
   MODEL: ${{ inputs.model }}
   REASONING: ${{ inputs.reasoning }}
   CURRENT_CHECK: |
@@ -160,7 +161,6 @@ jobs:
           OUT: ${{ runner.temp }}/attempt
           ACTIONS_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
-          RUBY_DIRECTORY: ${{ inputs.ruby-directory }}
           MAX_STEPS: ${{ inputs.max-steps }}
           MAX_ATTEMPTS: ${{ inputs.max-attempts }}
           ANTHROPIC_ORGANIZATION_ID: ${{ inputs.anthropic-organization-id }}
