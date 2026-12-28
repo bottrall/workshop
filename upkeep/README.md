@@ -41,7 +41,7 @@ The fixer's commits only merge without review when every file they touch matches
 
 ## Adding a repo
 
-`upkeep/scripts/onboard.sh <repo> [ci-workflow-file]`, run on the MacBook that holds the App's credentials, does steps 1–4 apart from installing the App, and opens a PR in the repo. By hand:
+`upkeep/scripts/onboard.sh <repo> [ci-workflow-file]`, run on the MacBook that holds the App's credentials, does steps 1–4 apart from installing the App and saying which folders a repo's Gemfile and `package.json` are in, and opens a PR in the repo. By hand:
 
 1. Install the GitHub App on the repo, and add it to the `RENOVATE_REPOSITORIES` variable on workshop (comma-separated `owner/name`).
 2. Add the repo secrets `DEPS_APP_CLIENT_ID` and `DEPS_APP_PRIVATE_KEY`. No Anthropic secret is needed (see [Anthropic credentials](#anthropic-credentials)).
@@ -71,6 +71,19 @@ The fixer's commits only merge without review when every file they touch matches
      deps:
        uses: bottrall/workshop/.github/workflows/fix.yml@main
        secrets: inherit
+   ```
+
+   A repo whose Gemfile or `package.json` isn't at its root says which folder each is in. It also lists the files a fix may change and still merge without review, because the default ones are at the root:
+
+   ```yaml
+       with:
+         ruby-directory: api
+         node-directory: web
+         safe-paths: |
+           ^api/Gemfile\.lock$
+           ^api/rbs_collection\.lock\.yaml$
+           ^api/sig/.*\.rbs$
+           ^web/pnpm-lock\.yaml$
    ```
 
 For GitHub itself to merge Renovate's PRs, turn on **Allow auto-merge** and require the CI checks on the default branch (a ruleset, or branch protection). Without them, as on private repos on the Free plan, Renovate merges each PR itself on its next run after CI passes.

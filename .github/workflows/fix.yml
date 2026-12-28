@@ -28,6 +28,14 @@ on:
         description: Needed only when the federation rule covers more than one workspace
         type: string
         default: ""
+      ruby-directory:
+        description: The folder that holds the Gemfile, .ruby-version and rbs_collection.yaml
+        type: string
+        default: .
+      node-directory:
+        description: The folder that holds package.json, pnpm-lock.yaml and .nvmrc
+        type: string
+        default: .
       safe-paths:
         description: Regexes (one per line) for files a fixer commit may touch and still merge without review
         type: string
@@ -43,6 +51,7 @@ env:
   BASE: ${{ github.event.repository.default_branch }}
   HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
   SAFE_PATHS: ${{ inputs.safe-paths }}
+  RUBY_DIRECTORY: ${{ inputs.ruby-directory }}
   MODEL: ${{ inputs.model }}
   REASONING: ${{ inputs.reasoning }}
   CURRENT_CHECK: |
@@ -121,24 +130,29 @@ jobs:
 
       - name: Set up the repo's Ruby and gems
         uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
-        if: steps.current.outputs.ok == 'true' && hashFiles('Gemfile.lock') != ''
+        if: steps.current.outputs.ok == 'true' && hashFiles(format('{0}/Gemfile.lock', inputs.ruby-directory)) != ''
         with:
+          working-directory: ${{ inputs.ruby-directory }}
           bundler-cache: true
       - name: Set up a Ruby for riffer-rig in a repo without one
         uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
-        if: steps.current.outputs.ok == 'true' && hashFiles('Gemfile.lock') == ''
+        if: steps.current.outputs.ok == 'true' && hashFiles(format('{0}/Gemfile.lock', inputs.ruby-directory)) == ''
         with:
           ruby-version: "4.1"
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: steps.current.outputs.ok == 'true' && hashFiles('pnpm-lock.yaml') != ''
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.current.outputs.ok == 'true' && hashFiles('pnpm-lock.yaml') != ''
+        if: steps.current.outputs.ok == 'true' && hashFiles(format('{0}/pnpm-lock.yaml', inputs.node-directory)) != ''
         with:
-          node-version-file: .nvmrc
+          package_json_file: ${{ inputs.node-directory }}/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.current.outputs.ok == 'true' && hashFiles(format('{0}/pnpm-lock.yaml', inputs.node-directory)) != ''
+        with:
+          node-version-file: ${{ inputs.node-directory }}/.nvmrc
           cache: pnpm
-      - if: steps.current.outputs.ok == 'true' && hashFiles('pnpm-lock.yaml') != ''
+          cache-dependency-path: ${{ inputs.node-directory }}/pnpm-lock.yaml
+      - if: steps.current.outputs.ok == 'true' && hashFiles(format('{0}/pnpm-lock.yaml', inputs.node-directory)) != ''
         run: pnpm install --frozen-lockfile
+        working-directory: ${{ inputs.node-directory }}
 
       - name: Attempt a fix
         if: steps.current.outputs.ok == 'true'
