@@ -81,7 +81,7 @@ anthropic_credentials() {
 }
 
 keep_installs_out_of_the_patch() {
-  printf '%s\n' /vendor/ /node_modules/ /.riffer/ /tmp/ >>"$(git rev-parse --git-path info/exclude)"
+  printf '%s\n' vendor/ node_modules/ /.riffer/ /tmp/ >>"$(git rev-parse --git-path info/exclude)"
 }
 
 commit_setup_changes() {
@@ -103,7 +103,7 @@ write_patch() {
 
 write_context() {
   local fence='```'
-  git diff "origin/${BASE}...origin/${BRANCH}" -- Gemfile Gemfile.lock '*.gemspec' package.json >"$work/dependencies.diff"
+  git diff "origin/${BASE}...origin/${BRANCH}" -- '*Gemfile' '*Gemfile.lock' '*.gemspec' '*package.json' >"$work/dependencies.diff"
   {
     printf '## Failed CI log\n\n%s\n' "$fence"
     GH_TOKEN=$ACTIONS_TOKEN gh run view "$RUN_ID" --repo "$REPO" --log-failed | tail -c 60000
@@ -147,6 +147,13 @@ finish() {
   summary "Attempt result: ${kind}${reason:+ (${reason})}"
 }
 
+update_rbs_collection() (
+  cd "$RUBY_DIRECTORY" &&
+    [[ -f rbs_collection.yaml ]] &&
+    bundle exec rbs collection update &&
+    ! git diff --quiet "$branch_commit" -- rbs_collection.lock.yaml
+)
+
 main() {
   mkdir -p "$OUT"
   : >"$OUT/patch.diff"
@@ -156,7 +163,7 @@ main() {
   keep_installs_out_of_the_patch
   commit_setup_changes
 
-  if [[ -f rbs_collection.yaml ]] && bundle exec rbs collection update && ! git diff --quiet "$branch_commit" -- rbs_collection.lock.yaml; then
+  if update_rbs_collection; then
     write_patch
     finish mechanical
     return 0

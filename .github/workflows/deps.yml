@@ -15,3 +15,11 @@ jobs:
   deps:
     uses: bottrall/workshop/.github/workflows/fix.yml@main
     secrets: inherit
+    with:
+      ruby-directory: packages/rubocop-bottrall
+      node-directory: packages/oxlint-config
+      safe-paths: |
+        ^packages/rubocop-bottrall/Gemfile\.lock$
+        ^packages/rubocop-bottrall/rbs_collection\.lock\.yaml$
+        ^packages/rubocop-bottrall/sig/.*\.rbs$
+        ^packages/oxlint-config/pnpm-lock\.yaml$

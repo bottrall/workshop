@@ -20,12 +20,18 @@ describe Upkeep::PatchReview do
       assert_match(/\Arefuse .*only change/, decide(change('app.rb'), change(lockfile)))
     end
 
+    it 'refuses a second lockfile' do
+      assert_match(/\Arefuse .*only change/, decide(change(lockfile), change("api/#{lockfile}")))
+    end
+
     it 'refuses an executable lockfile' do
       assert_match(/\Arefuse .*executable/, decide(change(lockfile, new_mode: '100755')))
     end
 
-    it 'pushes the lockfile' do
-      assert_equal 'push', decide(change(lockfile))
+    ['', 'api/'].each do |folder|
+      it "pushes #{folder}rbs_collection.lock.yaml" do
+        assert_equal 'push', decide(change("#{folder}#{lockfile}"))
+      end
     end
   end
 

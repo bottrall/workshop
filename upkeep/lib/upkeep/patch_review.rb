@@ -54,7 +54,7 @@ module Upkeep::PatchReview
   # @rbs changes: Array[Upkeep::RawDiff::Change]
   # @rbs return: String?
   def mechanical_refusal(changes)
-    if changes.map(&:path) != ['rbs_collection.lock.yaml']
+    if changes.map { |change| File.basename(change.path) } != ['rbs_collection.lock.yaml']
       'a scripted fix may only change rbs_collection.lock.yaml'
     elsif executable?(changes)
       'a scripted fix may not make files executable'
