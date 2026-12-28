@@ -164,7 +164,7 @@ main() {
   commit_setup_changes
 
   if update_rbs_collection; then
-    write_patch
+    git diff --binary "$branch_commit" -- "$RUBY_DIRECTORY/rbs_collection.lock.yaml" >"$OUT/patch.diff"
     finish mechanical
     return 0
   fi

@@ -41,7 +41,7 @@ The fixer's commits only merge without review when every file they touch matches
 
 ## Adding a repo
 
-`upkeep/scripts/onboard.sh <repo> [ci-workflow-file]`, run on the MacBook that holds the App's credentials, does steps 1–4 apart from installing the App, and opens a PR in the repo. By hand:
+`upkeep/scripts/onboard.sh <repo> [ci-workflow-file]`, run on the MacBook that holds the App's credentials, does steps 1–4 apart from installing the App and saying which folders a repo's Gemfile and `package.json` are in, and opens a PR in the repo. By hand:
 
 1. Install the GitHub App on the repo, and add it to the `RENOVATE_REPOSITORIES` variable on workshop (comma-separated `owner/name`).
 2. Add the repo secrets `DEPS_APP_CLIENT_ID` and `DEPS_APP_PRIVATE_KEY`. No Anthropic secret is needed (see [Anthropic credentials](#anthropic-credentials)).
