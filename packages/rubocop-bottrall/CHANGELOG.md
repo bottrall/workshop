@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/bottrall/workshop/compare/rubocop-bottrall/v0.6.0...rubocop-bottrall/v0.7.0) (2026-12-29)
+
+
+### Features
+
+* **rubocop-bottrall:** skip methods a DSL call above types in RbsInlineForm ([#207](https://github.com/bottrall/workshop/issues/207)) ([8fa8d99](https://github.com/bottrall/workshop/commit/8fa8d99ae1df10bc5f655d172df3c20bd332bcc4))
+
 ## [0.6.0](https://github.com/bottrall/workshop/compare/rubocop-bottrall/v0.5.0...rubocop-bottrall/v0.6.0) (2026-12-23)
 
 
