@@ -17,6 +17,42 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
 
   def keyword(name) = format(cop_class::KEYWORD_MSG, name: name)
 
+  it 'checks a method below a call by default' do
+    assert_equal [missing_return], messages("get '/'\ndef list = nil\n")
+  end
+
+  describe 'with TypedBy' do
+    def typed_by = { 'TypedBy' => ['get'] }
+
+    it 'checks a method with nothing above it' do
+      assert_equal 1, offenses("def list = nil\n", config: typed_by).size
+    end
+
+    it 'checks a method below another method' do
+      assert_equal [3], offense_lines("get '/'\ndef list = nil\ndef find = nil\n", config: typed_by)
+    end
+
+    it 'checks a method below a listed name called on a receiver' do
+      assert_equal [2], offense_lines("client.get '/'\ndef list = nil\n", config: typed_by)
+    end
+
+    it 'checks a method below an unlisted call' do
+      assert_equal [2], offense_lines("before :guard\ndef guard = nil\n", config: typed_by)
+    end
+
+    it 'skips a method below a listed call' do
+      assert_empty offenses("get '/'\ndef list = nil\n", config: typed_by)
+    end
+
+    it 'skips a method below a listed call with a block' do
+      assert_empty offenses("get { '/' }\ndef list = nil\n", config: typed_by)
+    end
+
+    it 'skips a method below a listed call over several lines and a comment' do
+      assert_empty offenses("get(\n  '/'\n)\n\n# Lists them.\ndef list = nil\n", config: typed_by)
+    end
+  end
+
   it 'reads tags below a description' do
     assert_empty offenses(<<~RUBY)
       # Runs the job.

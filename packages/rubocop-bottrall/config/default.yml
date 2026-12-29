@@ -83,9 +83,11 @@ Bottrall/RbsInlineForm:
     `# @rbs name: Type` per parameter and `# @rbs return: Type`, the
     whole-method form only for a generic or overloaded method or one with a
     `_`-named parameter, no tag for a parameter the method doesn't have, and no
-    parameter named like an RBS keyword.
+    parameter named like an RBS keyword. A method directly below a call to one
+    of the methods in TypedBy isn't checked.
   Enabled: true
   VersionAdded: '0.3'
+  TypedBy: []
   Include:
     - '**/lib/**/*.rb'
   Exclude:

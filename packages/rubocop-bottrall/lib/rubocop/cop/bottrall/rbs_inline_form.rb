@@ -34,6 +34,8 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs node: RuboCop::AST::DefNode
   # @rbs return: void
   def on_def(node)
+    return if typed_by_call_above?(node)
+
     annotations = leading_comments(node).group_by { |comment| kind(comment) }
     return if annotations.key?(:skip)
 
@@ -47,6 +49,21 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   alias on_defs on_def
 
   private
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs return: bool
+  def typed_by_call_above?(node)
+    above = node.left_sibling
+    return false unless above.is_a?(RuboCop::AST::SendNode) || above.is_a?(RuboCop::AST::BlockNode)
+
+    above.receiver.nil? && typed_by.include?(above.method_name.to_s)
+  end
+
+  # @rbs return: Array[String]
+  def typed_by
+    names = cop_config['TypedBy'] #: Array[String]?
+    Array(names)
+  end
 
   # @rbs node: RuboCop::AST::DefNode
   # @rbs return: Array[Parser::Source::Comment]
