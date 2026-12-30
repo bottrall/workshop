@@ -4,7 +4,7 @@
 
 ## Setup
 
-You need the Ruby in `.ruby-version` and the Node in `.nvmrc` (with pnpm through `corepack enable`), for whichever of the two the repo has, and [ShellCheck](https://www.shellcheck.net/) to lint `upkeep/`'s scripts. Then, on a fresh checkout:
+You need the Ruby in `.ruby-version` and the Node in `.nvmrc` (with pnpm through `corepack enable`), for whichever of the two the repo has. Then, on a fresh checkout:
 
 ```sh
 bin/setup
@@ -17,15 +17,15 @@ Everything runs through `bin/`, never a tool directly.
 | Script                                   | Does                                                                                               |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `bin/setup`                              | installs dependencies on a fresh checkout                                                          |
-| `bin/test`                               | runs both packages' tests and upkeep's                                                             |
+| `bin/test`                               | runs both packages' tests                                                                          |
 | `bin/lint [--fix] [paths]`               | checks lint and formatting, and fails on an inline directive; `--fix` fixes what it can            |
-| `bin/typecheck`                          | type-checks the gem and upkeep                                                                     |
+| `bin/typecheck`                          | type-checks the gem                                                                                |
 | `packages/rubocop-bottrall/bin/generate` | regenerates the gem's signatures in `packages/rubocop-bottrall/sig/generated`                      |
 | `bin/build`                              | builds what the repo ships                                                                         |
 | `bin/check`                              | `bin/lint --fix`, then `bin/typecheck` and `bin/test` at once: run it before calling a change done |
 | `bin/ci`                                 | runs exactly what CI runs, without fixing anything: run it before you push                         |
 
-`bin/setup`, `bin/lint`, `bin/build` and `bin/test` run `packages/rubocop-bottrall/` then `packages/oxlint-config/`, always both. `bin/typecheck` and `packages/rubocop-bottrall/bin/generate` skip `packages/oxlint-config/`. `bin/lint`, `bin/typecheck` and `bin/test` then run `upkeep/`'s. `bin/ci` runs `bin/lint`, `bin/typecheck`, `bin/build` and `bin/test` at once, and `bin/check` runs `bin/typecheck` and `bin/test` at once after `bin/lint --fix`, so at most four steps run together.
+`bin/setup`, `bin/lint`, `bin/build` and `bin/test` run `packages/rubocop-bottrall/` then `packages/oxlint-config/`, always both. `bin/typecheck` and `packages/rubocop-bottrall/bin/generate` skip `packages/oxlint-config/`. `bin/ci` runs `bin/lint`, `bin/typecheck`, `bin/build` and `bin/test` at once, and `bin/check` runs `bin/typecheck` and `bin/test` at once after `bin/lint --fix`, so at most four steps run together.
 
 ## Pull requests
 
