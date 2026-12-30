@@ -1,3 +1,0 @@
-module Upkeep::AttemptOutcome
-  extend Upkeep::AttemptOutcome
-end

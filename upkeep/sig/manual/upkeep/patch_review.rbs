@@ -1,3 +1,0 @@
-module Upkeep::PatchReview
-  extend Upkeep::PatchReview
-end
